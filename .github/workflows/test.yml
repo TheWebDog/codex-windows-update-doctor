@@ -1,0 +1,20 @@
+name: Windows checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run offline tests in Windows PowerShell 5.1
+        shell: powershell
+        run: .\tests\Doctor.Tests.ps1
+      - name: Check launcher rejects unknown commands
+        shell: cmd
+        run: |
+          call Doctor.cmd invalid
+          if not "%errorlevel%"=="2" exit /b 1
+          exit /b 0
