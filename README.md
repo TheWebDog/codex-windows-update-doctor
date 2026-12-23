@@ -1,10 +1,20 @@
 # Codex Windows Update Doctor
 
-[中文说明](README.zh-CN.md) · [Download](https://github.com/TheWebDog/codex-windows-update-doctor/releases/latest) · [Windows checks](https://github.com/TheWebDog/codex-windows-update-doctor/actions/workflows/test.yml)
+[![Windows checks](https://github.com/TheWebDog/codex-windows-update-doctor/actions/workflows/test.yml/badge.svg)](https://github.com/TheWebDog/codex-windows-update-doctor/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/TheWebDog/codex-windows-update-doctor?color=08796a)](https://github.com/TheWebDog/codex-windows-update-doctor/releases/latest) [![ZIP downloads](https://img.shields.io/github/downloads/TheWebDog/codex-windows-update-doctor/total?label=asset%20downloads&color=32689b)](https://github.com/TheWebDog/codex-windows-update-doctor/releases) [![Star on GitHub](https://img.shields.io/github/stars/TheWebDog/codex-windows-update-doctor?style=social)](https://github.com/TheWebDog/codex-windows-update-doctor/stargazers) · [简体中文](README.zh-CN.md)
 
-ChatGPT Desktop closes to install an update. You reopen it and see the same update button. **Did Windows stage the package but fail to register it for your account?**
+**ChatGPT closes to update, then offers the same update again?** Check whether Windows staged a newer version but failed to register it for your account. This independent tool reads the deployment log and offers an optional local retry.
 
-This independent PowerShell tool reads local AppX events for the Store-signed `OpenAI.Codex` package. It can retry registration of a newer, already staged version. It never downloads installers, changes services, resets app data or sends your report anywhere.
+**[Download Windows ZIP · v0.1.0](https://github.com/TheWebDog/codex-windows-update-doctor/releases/download/v0.1.0/Doctor-v0.1.0.zip)** · [SHA-256](https://github.com/TheWebDog/codex-windows-update-doctor/releases/download/v0.1.0/SHA256SUMS.txt) · [Inspect the script](Doctor.ps1) · [Report a problem](https://github.com/TheWebDog/codex-windows-update-doctor/issues/new?template=bug.md)
+
+![One observed update. Staging succeeded, registration hit a resource conflict, and a later manual retry succeeded.](docs/update-flow.svg)
+
+| What you see | Where to start |
+| --- | --- |
+| Repeated update prompt with `OpenAI.Codex`, `0x80073D02` or `0x800700E9` in the log | Run the check. Repair requires a newer staged package in the same family. |
+| You only want to understand the failure | Run `Doctor.cmd diagnose` in Command Prompt. It won't close the app. |
+| First install, failed download, missing `OpenAI.CodexPrimaryRuntime` or another package | Use the official update channel. These cases are outside this tool's scope. |
+
+For Store-signed `OpenAI.Codex` only. Uses Windows PowerShell locally. No installer downloads, app resets or telemetry.
 
 ## Run it
 
@@ -54,6 +64,10 @@ A shortened example from the [original case](docs/case-study.md), newest event f
 - Process visibility is partial. A running service, or its absence, cannot identify the lock holder. Other package families, missing downloads, broken installations and managed update policies are outside scope.
 
 [Microsoft AppX error reference](https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting) · [Add-AppxPackage options](https://learn.microsoft.com/powershell/module/appx/add-appxpackage)
+
+## Did it work on your machine?
+
+If this saved you a reinstall, **star this repo** using the button at the top of the page. A [short field report](https://github.com/TheWebDog/codex-windows-update-doctor/issues/new?template=field-report.md) with the Windows build, versions and result also helps test the next release. Please leave out raw logs.
 
 ## Contributing
 

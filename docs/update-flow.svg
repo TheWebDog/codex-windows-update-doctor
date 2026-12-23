@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="178" viewBox="0 0 960 178" role="img">
+  <title>FIELD NOTE  /  WINDOWS 10 · Staged / Registration blocked / Retry succeeded</title>
+  <rect width="960" height="178" rx="14" fill="#102233"/>
+  <g font-family="Segoe UI, Microsoft YaHei, sans-serif">
+    <text x="30" y="33" font-size="14" letter-spacing="1.4" fill="#a6c2d9">FIELD NOTE  /  WINDOWS 10</text>
+    <text x="930" y="33" text-anchor="end" font-family="monospace" font-size="15" fill="#c3d6e6">26.1215.8310.0 → 26.1218.5643.0</text>
+    <path d="M42 72H722" stroke="#44627b" stroke-width="2"/>
+    <g transform="translate(30 72)">
+      <circle cx="12" r="14" fill="#63dfbb"/>
+      <path d="M6 0l4 4 8 -9" fill="none" stroke="#102233" stroke-linecap="round" stroke-width="3"/>
+      <text y="44" fill="#f5f8fc" font-size="22" font-weight="600">Staged</text>
+      <text y="73" fill="#bed3e6" font-size="17">Package on disk · 400</text>
+    </g>
+    <g transform="translate(370 72)">
+      <circle cx="12" r="14" fill="#ffca82"/>
+      <path d="M12 -6V1 M12 6V6.4" fill="none" stroke="#102233" stroke-linecap="round" stroke-width="3"/>
+      <text y="44" fill="#f5f8fc" font-size="22" font-weight="600">Registration blocked</text>
+      <text y="73" fill="#ffca82" font-size="17">Resources in use · 0x80073D02</text>
+    </g>
+    <g transform="translate(710 72)">
+      <circle cx="12" r="14" fill="#63dfbb"/>
+      <path d="M6 0l4 4 8 -9" fill="none" stroke="#102233" stroke-linecap="round" stroke-width="3"/>
+      <text y="44" fill="#f5f8fc" font-size="22" font-weight="600">Retry succeeded</text>
+      <text y="73" fill="#bed3e6" font-size="17">Version verified · 400</text>
+    </g>
+  </g>
+</svg>

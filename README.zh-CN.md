@@ -1,10 +1,20 @@
 # Codex Windows Update Doctor
 
-[English](README.md) · [下载 v0.1.0](https://github.com/TheWebDog/codex-windows-update-doctor/releases/tag/v0.1.0) · [故障记录](docs/case-study.md)
+[![Windows checks](https://github.com/TheWebDog/codex-windows-update-doctor/actions/workflows/test.yml/badge.svg)](https://github.com/TheWebDog/codex-windows-update-doctor/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/TheWebDog/codex-windows-update-doctor?color=08796a)](https://github.com/TheWebDog/codex-windows-update-doctor/releases/latest) [![ZIP downloads](https://img.shields.io/github/downloads/TheWebDog/codex-windows-update-doctor/total?label=asset%20downloads&color=32689b)](https://github.com/TheWebDog/codex-windows-update-doctor/releases) [![Star on GitHub](https://img.shields.io/github/stars/TheWebDog/codex-windows-update-doctor?style=social)](https://github.com/TheWebDog/codex-windows-update-doctor/stargazers) · [English](README.md)
 
-点击更新后，ChatGPT 退出了。手动打开，还是原来的版本。这个工具可以检查 Windows 是否已经把新版放到了本机，却没给当前账户完成注册。
+**ChatGPT 更新完就退出，重开又提示更新？** 先查 Windows 有没有把新版下载到本机，却没能给你的账户注册。这个独立工具能读懂部署日志，并在你确认后重试注册。
 
-工具只处理微软商店签名、包名为 `OpenAI.Codex` 的桌面应用。全程在本机运行，不下载安装包，不改服务，不重置应用，不上传报告。
+**[下载 Windows 版 ZIP · v0.1.0](https://github.com/TheWebDog/codex-windows-update-doctor/releases/download/v0.1.0/Doctor-v0.1.0.zip)**　[校验文件](https://github.com/TheWebDog/codex-windows-update-doctor/releases/download/v0.1.0/SHA256SUMS.txt)　[查看源码](Doctor.ps1)　[反馈问题](https://github.com/TheWebDog/codex-windows-update-doctor/issues/new?template=bug.md)
+
+![实际案例示意图。暂存成功，注册时资源被占用，稍后重试注册成功。](docs/update-flow-zh.svg)
+
+| 你看到的情况 | 下一步 |
+| --- | --- |
+| 更新按钮反复出现，日志提到 `OpenAI.Codex`、`0x80073D02` 或 `0x800700E9` | 先运行诊断。查到同一包族的更高版本后才有修复选项。 |
+| 只是想弄清失败原因 | 在 CMD 运行 `Doctor.cmd diagnose`，只读，不关闭应用。 |
+| 首次安装、下载失败、缺少 `OpenAI.CodexPrimaryRuntime` 或其他包 | 本工具不适用，请使用官方更新渠道。 |
+
+仅支持微软商店签名的 `OpenAI.Codex`。在本机运行，无需另装依赖。不会自行下载软件、重置应用数据或上传日志。
 
 ## 怎么用
 
@@ -45,6 +55,10 @@ Doctor.cmd repair
 - 仅选择同包族、同架构的最高新版。注册前检查 WindowsApps 同级目录、清单、发布者和版本，拒绝包目录及清单上的重解析点，不接受自定义安装路径。
 - 只有普通注册本次返回 0x80073D02 或 0x800700E9，才允许单独确认一次针对目标应用的强制重试。不会自动强制退出，也不会降级。
 - 进程与服务只是检查时的快照，不能据此断定哪个进程占用了文件。其他包族、安装包尚未下载、安装损坏及组织策略问题不在修复范围内。
+
+## 用上了？说说结果
+
+如果它帮你省下了一次重装，欢迎点一下页面顶部的 **Star ⭐**。也欢迎[告诉我实际效果](https://github.com/TheWebDog/codex-windows-update-doctor/issues/new?template=field-report.md)，写上 Windows 版本、更新前后的包版本和结果即可。请勿附上原始日志。
 
 ## 参与开发
 
