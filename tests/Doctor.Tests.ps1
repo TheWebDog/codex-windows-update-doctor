@@ -34,6 +34,28 @@ Check (!(Find-Target $old @((EventFixture '1.2.9.0')))) 'no same-version registr
 Check ((Find-Target $old @($stage,$failed,(EventFixture '1.2.8.0'))) -eq [version]'1.2.10.0') 'numeric ordering'
 Check (Expect-Error { Get-VerifiedManifest $old '1.2.8.0' } 'older') 'downgrade blocked'
 
+function LogFixture($id,$key,$fields) {
+    $record = [pscustomobject]@{Id=$id; ActivityId=$key; Fields=$fields}
+    $record | Add-Member ScriptMethod ToXml {
+        $entries = foreach ($name in $this.Fields.Keys) {
+            '<Data Name="{0}">{1}</Data>' -f $name,$this.Fields[$name]
+        }
+        "<Event><System><EventID>$($this.Id)</EventID></System><EventData>$entries</EventData></Event>"
+    } -PassThru
+}
+$logs = @(
+    LogFixture 404 'a' @{PackageFullName='OpenAI.Codex_1.2.10.0_x64__2p2nqsd0c76g0';ErrorCode='0x80073D02'}
+    LogFixture 638 'a' @{runningAppsList='OpenAI.Codex_2p2nqsd0c76g0!App'}
+    LogFixture 9650 'a' @{String1='CodexSandboxService.OpenAI.Codex';ErrorCode='0x0'}
+    LogFixture 603 'b' @{Flags='64';Path='AppxManifest.xml';DeploymentOperation='6'}
+    LogFixture 603 'a' @{Flags='18496';Path=$family;DeploymentOperation='20'}
+)
+$joined = Join-DeploymentHistory $logs 'x64'
+Check (($joined.Signals -join '/') -eq 'family request/target shutdown requested/sandbox service stopped/app still running') 'correlate only matching activities in time order'
+$logs[0].ActivityId=''
+Check (!(Join-DeploymentHistory $logs 'x64').Signals.Count) 'missing activity ID never matches'
+$logs[0].ActivityId='b'
+Check (((Join-DeploymentHistory $logs 'x64').Signals -join '/') -eq 'manifest request/target shutdown requested') 'distinguish registration path'
 $work = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
 $apps = Join-Path $work 'WindowsApps'
 $old | Add-Member NoteProperty InstallLocation (Join-Path $apps 'old')

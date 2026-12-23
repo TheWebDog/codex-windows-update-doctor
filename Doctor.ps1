@@ -36,12 +36,50 @@ function Convert-DeploymentEvent($EventXml, $Architecture) {
     [pscustomobject]@{ Version=$version; Kind=$kind; Codes=$codes }
 }
 
-function Get-History($Package) {
-    $filter = @{LogName=$logName; Id=400,404; StartTime=(Get-Date).AddDays(-14)}
-    try {
-        Get-WinEvent -FilterHashtable $filter -MaxEvents 3000 -ErrorAction Stop | ForEach-Object {
-            Convert-DeploymentEvent ([xml]$_.ToXml()) ([string]$Package.Architecture)
+function Get-DeploymentSignal($EventXml) {
+    # Only return fixed labels, never process paths, account IDs or raw messages.
+    $data = @{}
+    foreach ($field in $EventXml.Event.EventData.Data) { $data[$field.Name] = $field.InnerText }
+    switch ([int]$EventXml.Event.System.EventID) {
+        603 {
+            if ($data.DeploymentOperation -eq '20' -and $data.Path -eq $family) { 'family request' }
+            if ($data.DeploymentOperation -eq '6' -and $data.Path -match 'AppxManifest\.xml') { 'manifest request' }
+            if ($data.Flags -match '^\d+$' -and ([long]$data.Flags -band 64)) { 'target shutdown requested' }
         }
+        9650 {
+            if ($data.String1 -eq 'CodexSandboxService.OpenAI.Codex' -and $data.ErrorCode -match '^(0x)?0+$') {
+                'sandbox service stopped'
+            }
+        }
+        638 {
+            if ($data.runningAppsList -like "*$family!App*") { 'app still running' }
+        }
+    }
+}
+
+function Join-DeploymentHistory($Events, $Architecture) {
+    $signals = @{}
+    $rows = foreach ($event in $Events) {
+        $key = [string]$event.ActivityId
+        $xml = [xml]$event.ToXml()
+        if ($event.Id -in 400,404) {
+            $row = Convert-DeploymentEvent $xml $Architecture
+            if ($row) { [pscustomobject]@{ Key=$key; Record=$row } }
+        } elseif ($key -and $key -ne [string][guid]::Empty) {
+            $signals[$key] = @(Get-DeploymentSignal $xml) + @($signals[$key])
+        }
+    }
+    foreach ($item in $rows) {
+        $labels = @($signals[$item.Key] | Where-Object { $_ } | Select-Object -Unique)
+        $item.Record | Add-Member NoteProperty Signals $labels -PassThru
+    }
+}
+
+function Get-History($Package) {
+    $filter = @{LogName=$logName; Id=400,404,603,638,9650; StartTime=(Get-Date).AddDays(-14)}
+    try {
+        $events = Get-WinEvent -FilterHashtable $filter -MaxEvents 3000 -ErrorAction Stop
+        Join-DeploymentHistory $events ([string]$Package.Architecture)
     } catch {
         if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*') { throw }
     }
@@ -96,7 +134,9 @@ function Write-Summary($Package, $History, $Target) {
     ''
     'Recent deployment events (newest first, up to 14 days):'
     foreach ($row in ($History | Select-Object -First 12)) {
-        "- $($row.Version) $($row.Kind) $($row.Codes -join ' ')".TrimEnd()
+        $line = "- $($row.Version) $($row.Kind) $($row.Codes -join ' ')".TrimEnd()
+        if ($row.Signals) { $line += " [$($row.Signals -join ', ')]" }
+        $line
     }
     if ($Target) {
         $failures = @($History | Where-Object { $_.Version -eq $Target -and $_.Kind -eq 'Failure' })
